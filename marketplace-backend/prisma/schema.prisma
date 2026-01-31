@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole
+  createdAt DateTime @default(now())
+
+  services  Service[]
+  orders    Order[]  @relation("UserOrders")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  price       Float
+  providerId  String
+  provider    User     @relation(fields: [providerId], references: [id])
+  createdAt   DateTime @default(now())
+
+  orders      Order[]
+}
+
+model Order {
+  id         String      @id @default(uuid())
+  clientId   String
+  serviceId  String
+  status     OrderStatus
+  createdAt  DateTime    @default(now())
+
+  client     User        @relation("UserOrders", fields: [clientId], references: [id])
+  service    Service     @relation(fields: [serviceId], references: [id])
+}
+
+enum UserRole {
+  CLIENT
+  PROVIDER
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  COMPLETED
+  CANCELED
+}
